@@ -1,0 +1,15 @@
+<div class="sidebar">
+    <div style="padding: 20px; font-size: 24px; font-weight: bold; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
+        🏨 HMS
+    </div>
+    <a href="/admin/dashboard" class="{% if request.path.startswith('/admin/reports') %}active{% endif %}">Dashboard</a>
+    <a href="/admin/students" class="{% if request.path.startswith('/admin/students') %}active{% endif %}">Students</a>
+    <a href="/admin/rooms" class="{% if request.path.startswith('/admin/rooms') %}active{% endif %}">Rooms</a>
+    
+    <!-- Assuming generic sidebar here, will dynamically adapt later or keep it unified -->
+    <a href="/warden/complaints" class="{% if 'complaints' in request.path %}active{% endif %}">Complaints</a>
+    
+    <div style="position: absolute; bottom: 20px; width: 100%;">
+        <a href="/logout" style="text-align: center; color: #e94560;">Logout</a>
+    </div>
+</div>

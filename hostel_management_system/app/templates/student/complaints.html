@@ -1,0 +1,93 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Complaints{% endblock %}
+{% block role_badge_color %}bg-rose text-white{% endblock %}
+{% block role_label %}Student{% endblock %}
+{% block page_title %}Complaints{% endblock %}
+{% block page_subtitle %}Submit and track your complaints{% endblock %}
+
+{% block sidebar_nav %}
+  {{ nav_link('/student/profile',    'Profile',    '👤') }}
+  {{ nav_link('/student/room',       'My Room',    '🏠') }}
+  {{ nav_link('/student/complaints', 'Complaints', '📝') }}
+{% endblock %}
+{% block sidebar_stats %}
+  {{ stat_card('📝', complaints|length, 'Total Complaints') }}
+  {{ stat_card('⏳', complaints|selectattr('status','eq','pending')|list|length, 'Pending') }}
+  {{ stat_card('✅', complaints|selectattr('status','eq','resolved')|list|length, 'Resolved') }}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid" style="grid-template-columns: 1fr 2fr;">
+
+  <!-- Submit form -->
+  <div class="card" style="height: fit-content;">
+    <h2 style="margin-top: 0; display: flex; align-items: center; gap: 10px;">
+      <span>📤</span> Submit New Complaint
+    </h2>
+    <form method="POST">
+      <div style="margin-bottom: 5px;">
+        <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">Title</label>
+        <input type="text" name="title" required maxlength="200"
+               placeholder="Brief description of the issue…" style="margin-bottom: 10px;" />
+      </div>
+      <div style="margin-bottom: 5px;">
+        <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">Category</label>
+        <select name="category" style="margin-bottom: 10px;">
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+      </div>
+      <div style="margin-bottom: 5px;">
+        <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">Description</label>
+        <textarea name="description" rows="5" placeholder="Describe the issue in detail…" style="margin-bottom: 10px; resize: none;"></textarea>
+      </div>
+      <button type="submit" style="width: 100%; margin-top: 10px;">
+        Submit Complaint
+      </button>
+    </form>
+  </div>
+
+  <!-- History table -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 style="margin: 0;">Complaints History</h2>
+      <span style="color: #cbd5e1; font-size: 13px;">{{ complaints|length }} total</span>
+    </div>
+
+    {% if not complaints %}
+    <p>No data available</p>
+    {% else %}
+    <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Warden Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+          <tr>
+            <td>{{ c.id }}</td>
+            <td style="font-weight: bold;">{{ c.title }}</td>
+            <td>{{ c.category }}</td>
+            <td>
+              <span style="background-color: {% if c.status == 'pending' %}#f59e0b{% elif c.status == 'resolved' %}#10b981{% else %}#3b82f6{% endif %}; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;">
+                {{ c.status.replace('_',' ').title() }}
+              </span>
+            </td>
+            <td>{{ c.created_at | string | truncate(16, true, '') }}</td>
+            <td>{{ c.warden_notes or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

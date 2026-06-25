@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    
+    {% include 'components/sidebar.html' %}
+
+    <div class="main">
+        {% include 'components/navbar.html' %}
+
+        <!-- Flash alerts -->
+        {% if error %}
+        <div class="error" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+            ⚠ {{ error }}
+        </div>
+        {% endif %}
+        {% if success %}
+        <div class="success" style="background: rgba(22, 163, 74, 0.2); color: #4ade80; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+            ✔ {{ success }}
+        </div>
+        {% endif %}
+
+        {% block dashboard_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

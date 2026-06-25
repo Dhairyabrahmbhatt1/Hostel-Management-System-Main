@@ -1,0 +1,61 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block role_badge_color %}bg-rose text-white{% endblock %}
+{% block role_label %}Student{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block page_subtitle %}Your personal information{% endblock %}
+
+{% block sidebar_nav %}
+  {{ nav_link('/student/profile',    'Profile',    '👤') }}
+  {{ nav_link('/student/room',       'My Room',    '🏠') }}
+  {{ nav_link('/student/complaints', 'Complaints', '📝') }}
+{% endblock %}
+
+{% block sidebar_stats %}
+  {% if student %}
+    {{ stat_card('🎓', student.department or '—', 'Department') }}
+    {{ stat_card('📅', 'Year ' ~ (student.year or '—'), 'Academic Year') }}
+  {% endif %}
+{% endblock %}
+
+{% block dashboard_content %}
+{% if not student %}
+  <div style="background-color: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); padding: 15px; border-radius: 8px; color: #fcd34d;">
+    ⚠ No student profile found for your account. Please contact the administrator.
+  </div>
+{% else %}
+<div style="max-width: 600px;">
+  <div class="card">
+    <!-- Banner -->
+    <div style="height: 100px; background: linear-gradient(to right, #0f3460, rgba(233, 69, 96, 0.2), #16213e); border-radius: 8px 8px 0 0; margin: -20px -20px 0 -20px;"></div>
+
+    <!-- Avatar + name -->
+    <div style="padding: 0 20px 20px 20px; margin-top: -40px; position: relative;">
+      <div style="width: 80px; height: 80px; border-radius: 16px; background-color: rgba(233, 69, 96, 0.2); border: 4px solid #16213e; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-bottom: 15px;">
+        👤
+      </div>
+      <h2 style="margin: 0; font-size: 24px;">{{ student.name }}</h2>
+      <p style="color: #cbd5e1; margin: 5px 0 0 0;">@{{ session.user.username }}</p>
+    </div>
+
+    <!-- Details grid -->
+    <div class="grid" style="grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; margin-top: 10px;">
+      {% set fields = [
+        ('Roll Number', student.roll_no),
+        ('Department',  student.department),
+        ('Year',        student.year),
+        ('Phone',       student.phone),
+        ('Email',       student.email),
+        ('Admitted',    student.admitted_date),
+      ] %}
+      {% for label, value in fields %}
+      <div style="margin-bottom: 15px;">
+        <p style="font-size: 12px; color: #cbd5e1; text-transform: uppercase; margin: 0 0 5px 0;">{{ label }}</p>
+        <p style="margin: 0; font-weight: bold;">{{ value or '—' }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Reports{% endblock %}
+{% block role_badge_color %}bg-amber-500 text-black{% endblock %}
+{% block role_label %}Admin{% endblock %}
+{% block page_title %}System Overview{% endblock %}
+{% block page_subtitle %}Live stats and complaint log{% endblock %}
+
+{% block sidebar_nav %}
+  {{ nav_link('/admin/reports',  'Reports',  '📊') }}
+  {{ nav_link('/admin/users',    'Users',    '👤') }}
+  {{ nav_link('/admin/students', 'Students', '👥') }}
+  {{ nav_link('/admin/rooms',    'Rooms',    '🏠') }}
+{% endblock %}
+{% block sidebar_stats %}
+  {{ stat_card('👤', sidebar_stats.users,      'Users') }}
+  {{ stat_card('👥', sidebar_stats.students,   'Students') }}
+  {{ stat_card('🏠', sidebar_stats.rooms,      'Rooms') }}
+  {{ stat_card('📝', sidebar_stats.complaints, 'Open') }}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid">
+    <div class="card">
+      <span style="font-size: 24px;">👥</span>
+      <p style="font-size: 32px; font-weight: bold; margin: 10px 0;">{{ stats.total_students }}</p>
+      <p>Total Students</p>
+    </div>
+    <div class="card">
+      <span style="font-size: 24px;">🏠</span>
+      <p style="font-size: 32px; font-weight: bold; margin: 10px 0;">{{ stats.total_rooms }}</p>
+      <p>Total Rooms</p>
+    </div>
+    <div class="card">
+      <span style="font-size: 24px;">🟢</span>
+      <p style="font-size: 32px; font-weight: bold; margin: 10px 0;">{{ stats.available_rooms }}</p>
+      <p>Available Rooms</p>
+    </div>
+    <div class="card">
+      <span style="font-size: 24px;">📝</span>
+      <p style="font-size: 32px; font-weight: bold; margin: 10px 0; color: #e94560;">{{ stats.pending_complaints }}</p>
+      <p>Pending Complaints</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin-top: 0;">Complaint Status</h3>
+      <canvas id="complaintChart"></canvas>
+    </div>
+    <div class="card">
+      <h3 style="margin-top: 0;">Room Occupancy</h3>
+      <canvas id="roomChart"></canvas>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    new Chart(document.getElementById('complaintChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Pending', 'Resolved', 'In Progress'],
+            datasets: [{
+                data: [
+                  {{ complaints|selectattr("status","equalto","pending")|list|length }},
+                  {{ complaints|selectattr("status","equalto","resolved")|list|length }},
+                  {{ complaints|selectattr("status","equalto","in_progress")|list|length }}
+                ],
+                backgroundColor: ['#e94560', '#2dd4bf', '#0f3460']
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('roomChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Available Capacity', 'Occupied Capacity'],
+            datasets: [{
+                label: 'Beds',
+                data: [{{ stats.available_rooms }}, {{ stats.total_rooms * 2 - stats.available_rooms }}],
+                backgroundColor: ['#0f3460', '#e94560']
+            }]
+        }
+    });
+  </script>
+
+  <div class="card" style="margin-top: 20px;">
+    <h2 style="margin-top: 0;">All Complaints</h2>
+
+    {% if not complaints %}
+    <p>No data available</p>
+    {% else %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student</th>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ c.student_name }}<br><small>{{ c.roll_no }}</small></td>
+          <td>{{ c.title }}</td>
+          <td>
+            {{ c.status.replace('_',' ').title() }}
+          </td>
+          <td>{{ c.created_at|string|truncate(16,true,'') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

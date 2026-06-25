@@ -1,0 +1,536 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #f7f9fd;
+  color: #181c1f;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  line-height: 1;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMPLETE DARK MODE  —  applied when <html data-theme="dark">
+   Strategy: target ALL text / bg / border / input broadly via attribute
+   selector, then add exceptions only for intentional accent colours.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Root palette ──────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ── Body & page background ────────────────────────────────────────────────── */
+[data-theme="dark"] body,
+[data-theme="dark"] #root {
+  background-color: #0d1117 !important;
+  color: #e6edf3 !important;
+}
+
+/* ── Universal text colour reset (covers ALL slate-* text classes) ──────────── */
+[data-theme="dark"] * {
+  --tw-text-opacity: 1;
+}
+
+/* Catch every shade of slate text Tailwind generates */
+[data-theme="dark"] [class*="text-slate-"] {
+  color: #c9d1d9 !important;
+}
+[data-theme="dark"] [class*="text-slate-4"],
+[data-theme="dark"] [class*="text-slate-3"] {
+  color: #8b949e !important;
+}
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-slate-800 {
+  color: #e6edf3 !important;
+}
+[data-theme="dark"] .text-slate-700,
+[data-theme="dark"] .text-slate-600 {
+  color: #c9d1d9 !important;
+}
+[data-theme="dark"] .text-slate-500 {
+  color: #8b949e !important;
+}
+[data-theme="dark"] .text-slate-400,
+[data-theme="dark"] .text-slate-300 {
+  color: #6e7681 !important;
+}
+
+/* Generic white text stays white */
+[data-theme="dark"] .text-white { color: #ffffff !important; }
+
+/* ── Card / panel backgrounds ───────────────────────────────────────────────── */
+[data-theme="dark"] .bg-white {
+  background-color: #161b22 !important;
+}
+[data-theme="dark"] .bg-white\/80 {
+  background-color: rgba(22, 27, 34, 0.9) !important;
+}
+[data-theme="dark"] [class*="bg-\\[#f7f9fd\\]"],
+[data-theme="dark"] [class*="bg-[#f7f9fd]"] {
+  background-color: #0d1117 !important;
+}
+[data-theme="dark"] [class*="bg-\\[#f8fafc\\]"],
+[data-theme="dark"] [class*="bg-[#f8fafc]"] {
+  background-color: #161b22 !important;
+}
+[data-theme="dark"] .bg-slate-50 {
+  background-color: #21262d !important;
+}
+[data-theme="dark"] .bg-slate-100 {
+  background-color: #30363d !important;
+}
+[data-theme="dark"] .bg-slate-200 {
+  background-color: #30363d !important;
+}
+[data-theme="dark"] .bg-slate-50\/60 {
+  background-color: rgba(33, 38, 45, 0.6) !important;
+}
+[data-theme="dark"] .bg-slate-50\/\[0\.6\] {
+  background-color: rgba(33, 38, 45, 0.6) !important;
+}
+/* hover states */
+[data-theme="dark"] .hover\:bg-slate-50:hover,
+[data-theme="dark"] .hover\:bg-slate-100:hover {
+  background-color: #21262d !important;
+}
+[data-theme="dark"] .hover\:bg-slate-50\/60:hover {
+  background-color: rgba(33, 38, 45, 0.6) !important;
+}
+
+/* ── Avatar & status badge -100 bg variants (WCAG fix) ──────────────────────
+   In light mode: pale bg + dark text = readable.
+   In dark mode without override: pale bg + lightened text = both near-white.
+   Fix: shift -100 bg to a deep, saturated dark-tone so the white/light text pops.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Indigo (most common avatar / role badge colour) */
+[data-theme="dark"] .bg-indigo-100 {
+  background-color: #312e81 !important;   /* indigo-900 */
+  color: #e0e7ff !important;              /* indigo-100 text */
+}
+/* Blue */
+[data-theme="dark"] .bg-blue-100 {
+  background-color: #1e3a5f !important;
+  color: #bfdbfe !important;
+}
+/* Emerald / Green (Present badge) */
+[data-theme="dark"] .bg-emerald-100,
+[data-theme="dark"] .bg-green-100 {
+  background-color: #064e3b !important;   /* emerald-900 */
+  color: #a7f3d0 !important;             /* emerald-200 */
+}
+/* Red / Danger */
+[data-theme="dark"] .bg-red-100 {
+  background-color: #7f1d1d !important;
+  color: #fecaca !important;
+}
+/* Amber / Warning */
+[data-theme="dark"] .bg-amber-100,
+[data-theme="dark"] .bg-yellow-100 {
+  background-color: #78350f !important;
+  color: #fde68a !important;
+}
+/* Purple / Violet */
+[data-theme="dark"] .bg-purple-100,
+[data-theme="dark"] .bg-violet-100 {
+  background-color: #4c1d95 !important;
+  color: #ddd6fe !important;
+}
+/* Teal / Cyan */
+[data-theme="dark"] .bg-teal-100,
+[data-theme="dark"] .bg-cyan-100 {
+  background-color: #134e4a !important;
+  color: #99f6e4 !important;
+}
+/* Pink / Rose */
+[data-theme="dark"] .bg-pink-100,
+[data-theme="dark"] .bg-rose-100 {
+  background-color: #831843 !important;
+  color: #fbcfe8 !important;
+}
+/* Orange */
+[data-theme="dark"] .bg-orange-100 {
+  background-color: #7c2d12 !important;
+  color: #fed7aa !important;
+}
+
+/* Ensure the LETTER INITIAL inside any avatar circle is always bright white */
+[data-theme="dark"] [class*="bg-indigo-100"],
+[data-theme="dark"] [class*="bg-blue-100"],
+[data-theme="dark"] [class*="bg-emerald-100"],
+[data-theme="dark"] [class*="bg-green-100"],
+[data-theme="dark"] [class*="bg-red-100"],
+[data-theme="dark"] [class*="bg-amber-100"],
+[data-theme="dark"] [class*="bg-yellow-100"],
+[data-theme="dark"] [class*="bg-purple-100"],
+[data-theme="dark"] [class*="bg-violet-100"],
+[data-theme="dark"] [class*="bg-teal-100"],
+[data-theme="dark"] [class*="bg-cyan-100"],
+[data-theme="dark"] [class*="bg-pink-100"],
+[data-theme="dark"] [class*="bg-rose-100"],
+[data-theme="dark"] [class*="bg-orange-100"] {
+  color: #ffffff !important;             /* override any text-*-700 inside */
+}
+
+/* ── "Present / Absent / Late / Leave" filter/pill buttons ──────────────────
+   These use bg-emerald-100/bg-red-100 etc. combined with text-*-700.
+   The parent override above handles them, but add explicit text safety here.  */
+[data-theme="dark"] .bg-emerald-100 *,
+[data-theme="dark"] .bg-green-100 *   { color: #a7f3d0 !important; }
+[data-theme="dark"] .bg-red-100 *     { color: #fecaca !important; }
+[data-theme="dark"] .bg-amber-100 *,
+[data-theme="dark"] .bg-yellow-100 *  { color: #fde68a !important; }
+[data-theme="dark"] .bg-indigo-100 *,
+[data-theme="dark"] .bg-blue-100 *    { color: #bfdbfe !important; }
+[data-theme="dark"] .bg-purple-100 *  { color: #ddd6fe !important; }
+
+/* Special case: "Active" green badge (bg-emerald-50 text-emerald-600) */
+[data-theme="dark"] .bg-emerald-50 {
+  background-color: #064e3b !important;
+}
+[data-theme="dark"] .bg-emerald-50 * { color: #a7f3d0 !important; }
+
+/* Grey-tone role/status pills */
+[data-theme="dark"] .bg-slate-100 * { color: #e6edf3 !important; }
+
+
+/* ── Sidebar & layout bg ────────────────────────────────────────────────────── */
+[data-theme="dark"] aside {
+  background-color: #161b22 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] header {
+  background-color: rgba(22, 27, 34, 0.95) !important;
+  border-color: #30363d !important;
+}
+
+/* ── Sidebar nav links — ALL items get bright white text ────────────────────── */
+/*    Matches the "Pending" button style: high-contrast white on dark bg         */
+[data-theme="dark"] aside nav a {
+  color: #e6edf3 !important;           /* white text on every nav item */
+}
+[data-theme="dark"] aside nav a .material-symbols-outlined {
+  color: #93a1b0 !important;           /* icons: slightly muted but visible */
+}
+
+/* Inactive item: subtle hover */
+[data-theme="dark"] aside nav a:not(.bg-white):hover {
+  background-color: rgba(255,255,255,0.06) !important;
+  color: #ffffff !important;
+}
+[data-theme="dark"] aside nav a:not(.bg-white):hover .material-symbols-outlined {
+  color: #bfdbfe !important;
+}
+
+/* ACTIVE nav item: blue pill — white text, solid blue background ("Pending" style) */
+[data-theme="dark"] aside nav a.bg-white {
+  background-color: #2563eb !important;  /* blue-600 — same as "Pending" button */
+  box-shadow: 0 0 0 1px rgba(37,99,235,0.4), 0 2px 8px rgba(37,99,235,0.25) !important;
+  color: #ffffff !important;
+}
+[data-theme="dark"] aside nav a.bg-white .material-symbols-outlined {
+  color: #ffffff !important;             /* icon also white on active */
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+[data-theme="dark"] aside nav a.bg-white [class*="text-\\[#1e30b2\\]"],
+[data-theme="dark"] aside nav a.bg-white [class*="text-slate-"] {
+  color: #ffffff !important;
+}
+
+/* Bottom user card in sidebar */
+[data-theme="dark"] aside .bg-white.rounded-2xl {
+  background-color: #21262d !important;
+}
+[data-theme="dark"] aside .bg-white.rounded-2xl p {
+  color: #e6edf3 !important;
+}
+
+
+/* ── Borders ────────────────────────────────────────────────────────────────── */
+[data-theme="dark"] [class*="border-slate-"] {
+  border-color: #30363d !important;
+}
+[data-theme="dark"] [class*="border-\\[#e2e8f0\\]"],
+[data-theme="dark"] [class*="border-[#e2e8f0]"] {
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .divide-slate-100 > * + * {
+  border-color: #30363d !important;
+}
+
+/* ── Inputs, selects, textareas ─────────────────────────────────────────────── */
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: #21262d !important;
+  color: #e6edf3 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #6e7681 !important;
+}
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  outline-color: #388bfd !important;
+  border-color: #388bfd !important;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────────── */
+[data-theme="dark"] ::-webkit-scrollbar-track { background: #161b22; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #30363d; }
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+/* ── Dividers ───────────────────────────────────────────────────────────────── */
+[data-theme="dark"] .border-t,
+[data-theme="dark"] .border-b,
+[data-theme="dark"] .border-r,
+[data-theme="dark"] .border-l,
+[data-theme="dark"] .border {
+  border-color: #30363d !important;
+}
+
+/* ── Shadows ────────────────────────────────────────────────────────────────── */
+[data-theme="dark"] .shadow-sm {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5), 0 0 0 1px rgba(48,54,61,0.5) !important;
+}
+[data-theme="dark"] .shadow-xl {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7) !important;
+}
+[data-theme="dark"] .shadow-2xl {
+  box-shadow: 0 16px 48px rgba(0,0,0,0.8) !important;
+}
+
+/* ── Active nav item (sidebar) ──────────────────────────────────────────────── */
+[data-theme="dark"] .bg-white.shadow-sm.ring-1 {
+  background-color: #1f2937 !important;
+}
+[data-theme="dark"] .ring-slate-100 {
+  --tw-ring-color: #30363d !important;
+}
+
+/* ── Stat cards coloured backgrounds — keep intentional colours ─────────────── */
+[data-theme="dark"] .bg-indigo-50   { background-color: rgba(79,70,229,0.15) !important; }
+[data-theme="dark"] .bg-blue-50     { background-color: rgba(59,130,246,0.15) !important; }
+[data-theme="dark"] .bg-emerald-50  { background-color: rgba(16,185,129,0.15) !important; }
+[data-theme="dark"] .bg-red-50      { background-color: rgba(239,68,68,0.15) !important; }
+[data-theme="dark"] .bg-amber-50    { background-color: rgba(245,158,11,0.15) !important; }
+[data-theme="dark"] .bg-purple-50   { background-color: rgba(139,92,246,0.15) !important; }
+[data-theme="dark"] .bg-teal-50     { background-color: rgba(20,184,166,0.15) !important; }
+[data-theme="dark"] .bg-slate-900   { background-color: #21262d !important; }
+
+/* ── Status badge text  ── 800→200 Rule (WCAG 4.5:1) ────────────────────────── */
+/* Indigo/Blue: shift to -200 weight (c7d2fe / bfdbfe) — soft indigo & sky blue  */
+[data-theme="dark"] .text-indigo-700,
+[data-theme="dark"] .text-indigo-600,
+[data-theme="dark"] .text-indigo-500 { color: #c7d2fe !important; } /* indigo-200 */
+
+[data-theme="dark"] .text-blue-700,
+[data-theme="dark"] .text-blue-600,
+[data-theme="dark"] .text-blue-500   { color: #bfdbfe !important; } /* blue-200   */
+
+/* Emerald / Green: -200 weight */
+[data-theme="dark"] .text-emerald-700,
+[data-theme="dark"] .text-emerald-600,
+[data-theme="dark"] .text-emerald-500 { color: #a7f3d0 !important; } /* emerald-200 */
+
+/* Red / Danger: -200 weight */
+[data-theme="dark"] .text-red-600,
+[data-theme="dark"] .text-red-500,
+[data-theme="dark"] .text-red-400    { color: #fecaca !important; } /* red-200    */
+
+/* Amber / Warning: -200 weight */
+[data-theme="dark"] .text-amber-600,
+[data-theme="dark"] .text-amber-500  { color: #fde68a !important; } /* amber-200  */
+
+/* Purple / Violet: -200 weight */
+[data-theme="dark"] .text-purple-700,
+[data-theme="dark"] .text-purple-600 { color: #ddd6fe !important; } /* purple-200 */
+
+/* Teal / Cyan: -200 weight */
+[data-theme="dark"] .text-teal-600,
+[data-theme="dark"] .text-teal-500   { color: #99f6e4 !important; } /* teal-200   */
+
+/* Badge backgrounds — keep accent bg colours on dark, text always bright ─────── */
+[data-theme="dark"] .bg-indigo-50 {
+  background-color: rgba(99,102,241,0.18) !important;
+}
+[data-theme="dark"] .bg-indigo-50 [class*="text-indigo"],
+[data-theme="dark"] .bg-indigo-50.text-indigo-700,
+[data-theme="dark"] .bg-indigo-50.text-indigo-600 {
+  color: #c7d2fe !important; /* indigo-200 — 800→200 rule */
+}
+[data-theme="dark"] .bg-emerald-50 {
+  background-color: rgba(16,185,129,0.18) !important;
+}
+[data-theme="dark"] .bg-emerald-50 [class*="text-emerald"],
+[data-theme="dark"] .bg-emerald-50.text-emerald-600,
+[data-theme="dark"] .bg-emerald-50.text-emerald-700 {
+  color: #a7f3d0 !important; /* emerald-200 */
+}
+[data-theme="dark"] .bg-red-50 {
+  background-color: rgba(239,68,68,0.18) !important;
+}
+[data-theme="dark"] .bg-red-50 [class*="text-red"],
+[data-theme="dark"] .bg-red-50.text-red-500,
+[data-theme="dark"] .bg-red-50.text-red-600 {
+  color: #fecaca !important; /* red-200 */
+}
+[data-theme="dark"] .bg-amber-50 {
+  background-color: rgba(245,158,11,0.18) !important;
+}
+[data-theme="dark"] .bg-amber-50 [class*="text-amber"],
+[data-theme="dark"] .bg-amber-50.text-amber-600,
+[data-theme="dark"] .bg-amber-50.text-amber-700 {
+  color: #fde68a !important; /* amber-200 */
+}
+[data-theme="dark"] .bg-blue-50 {
+  background-color: rgba(59,130,246,0.18) !important;
+}
+[data-theme="dark"] .bg-blue-50 [class*="text-blue"],
+[data-theme="dark"] .bg-blue-50.text-blue-700,
+[data-theme="dark"] .bg-blue-50.text-blue-600 {
+  color: #bfdbfe !important; /* blue-200 */
+}
+[data-theme="dark"] .bg-purple-50 {
+  background-color: rgba(139,92,246,0.18) !important;
+}
+[data-theme="dark"] .bg-purple-50 [class*="text-purple"],
+[data-theme="dark"] .bg-purple-50.text-purple-700 {
+  color: #ddd6fe !important; /* purple-200 */
+}
+[data-theme="dark"] .bg-teal-50 {
+  background-color: rgba(20,184,166,0.18) !important;
+}
+[data-theme="dark"] .bg-teal-50 [class*="text-teal"] {
+  color: #99f6e4 !important;
+}
+
+/* Table headers and rows */
+[data-theme="dark"] thead tr {
+  background-color: #1c2128 !important;
+}
+[data-theme="dark"] tbody tr {
+  border-color: #21262d !important;
+}
+[data-theme="dark"] tbody tr:hover {
+  background-color: #1c2128 !important;
+}
+
+/* ── Dropdowns / floating menus ─────────────────────────────────────────────── */
+[data-theme="dark"] .bg-white.rounded-2xl.shadow-xl,
+[data-theme="dark"] .bg-white.rounded-3xl.shadow-2xl {
+  background-color: #1c2128 !important;
+  border-color: #30363d !important;
+}
+
+/* ── Hover states on nav links ───────────────────────────────────────────────── */
+[data-theme="dark"] a.hover\:bg-white\/60:hover,
+[data-theme="dark"] .hover\:bg-white\/60:hover {
+  background-color: rgba(33, 38, 45, 0.8) !important;
+}
+
+/* ── 800→200 Rule: Brand navy #1e30b2 → Light Periwinkle #bfdbfe ────────────── */
+/*    Primary Brand Blue  : #6d7ef7  →  #93c5fd  (sky-blue-300)                  */
+/*    Secondary/Breadcrumb: #1e30b2  →  #bfdbfe  (light periwinkle / blue-200)   */
+/*    Active States       : #818cf8  →  #c7d2fe  (soft indigo / indigo-200)      */
+
+/* Breadcrumbs, active nav text, any inline brand colour usage */
+[data-theme="dark"] .text-\[\#1e30b2\] { color: #bfdbfe !important; } /* blue-200  */
+
+/* CTA buttons — keep filled but lift slightly for less halation */
+[data-theme="dark"] .bg-\[\#1e30b2\]  { background-color: #1e40af !important; }  /* blue-800 — slightly lifted */
+
+/* Inline style overrides (JSX style props) */
+[data-theme="dark"] [style*="color: #1e30b2"],
+[data-theme="dark"] [style*="color:#1e30b2"]   { color: #bfdbfe !important; }
+
+/* Active nav link text & icons */
+[data-theme="dark"] a .text-\[\#1e30b2\],
+[data-theme="dark"] span.text-\[\#1e30b2\]     { color: #bfdbfe !important; }
+
+/* ── Hover button text adjustments ──────────────────────────────────────────── */
+[data-theme="dark"] .hover\:text-slate-900:hover { color: #e6edf3 !important; }
+[data-theme="dark"] .hover\:bg-slate-800:hover   { background-color: #1c2128 !important; }
+[data-theme="dark"] .hover\:bg-red-50:hover      { background-color: rgba(239,68,68,0.12) !important; }
+
+/* ── Page content area ────────────────────────────────────────────────────────── */
+[data-theme="dark"] main {
+  background-color: #0d1117 !important;
+}
+
+/* ── Settings modal specific overrides ────────────────────────────────────────── */
+[data-theme="dark"] .fixed .bg-white {
+  background-color: #1c2128 !important;
+}
+[data-theme="dark"] .bg-slate-50.rounded-2xl {
+  background-color: #21262d !important;
+}
+
+/* ── Progress / SVG ring colours ─────────────────────────────────────────────── */
+[data-theme="dark"] circle[stroke="#f1f5f9"] {
+  stroke: #21262d !important;
+}
+
+/* ── font-mono text ──────────────────────────────────────────────────────────── */
+[data-theme="dark"] .font-mono {
+  color: #c9d1d9 !important;
+}
+
+/* ── Backdrop for modals ─────────────────────────────────────────────────────── */
+[data-theme="dark"] .bg-slate-900\/40 {
+  background-color: rgba(0,0,0,0.7) !important;
+}
+
+/* ── Login Page Specific Overrides ───────────────────────────────────────────── */
+[data-theme="dark"] .login-wrapper {
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%) !important;
+}
+[data-theme="dark"] .login-card {
+  background: #161b22 !important;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.5), 0 10px 40px rgba(0,0,0,0.7) !important;
+}
+[data-theme="dark"] .login-title,
+[data-theme="dark"] .login-heading {
+  color: #e6edf3 !important;
+}
+[data-theme="dark"] .login-subtitle,
+[data-theme="dark"] .login-text,
+[data-theme="dark"] .login-label,
+[data-theme="dark"] .login-checkbox-label {
+  color: #8b949e !important;
+}
+[data-theme="dark"] .login-input {
+  background: #21262d !important;
+  color: #e6edf3 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .login-input:focus {
+  border-color: #388bfd !important;
+}
+[data-theme="dark"] .login-footer {
+  border-top-color: #30363d !important;
+}
+[data-theme="dark"] .login-icon-btn {
+  background: #21262d !important;
+}
+[data-theme="dark"] .login-circle-1,
+[data-theme="dark"] .login-circle-2 {
+  border-color: rgba(255,255,255,0.05) !important;
+}

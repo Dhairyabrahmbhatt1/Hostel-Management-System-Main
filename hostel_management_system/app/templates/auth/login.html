@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-box">
+  <div style="text-align: center; margin-bottom: 30px;">
+    <div style="font-size: 40px; margin-bottom: 10px;">🏨</div>
+    <h1 style="margin: 0; font-size: 24px;">Hostel Management</h1>
+    <p style="color: #cbd5e1; margin-top: 5px;">Sign in to your account</p>
+  </div>
+
+  {% if error %}
+  <p class="error">⚠ {{ error }}</p>
+  {% endif %}
+
+  <form method="POST" action="/login">
+    <label>Username</label>
+    <input type="text" name="username" required autofocus placeholder="Enter your username" />
+
+    <label>Password</label>
+    <input type="password" name="password" required placeholder="Enter your password" />
+
+    <button type="submit" style="width: 100%;">Sign In</button>
+  </form>
+
+  <p style="text-align: center; color: #64748b; font-size: 13px; margin-top: 20px;">
+    Default admin: admin / Admin@123
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Students{% endblock %}
+{% block role_badge_color %}bg-blue-500 text-white{% endblock %}
+{% block role_label %}Warden{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block page_subtitle %}Browse and search all students{% endblock %}
+
+{% block sidebar_nav %}
+  {{ nav_link('/warden/students',   'Students',   '👥') }}
+  {{ nav_link('/warden/rooms',      'Rooms',      '🏠') }}
+  {{ nav_link('/warden/complaints', 'Complaints', '📝') }}
+{% endblock %}
+{% block sidebar_stats %}
+  {{ stat_card('👥', stats.students,   'Students') }}
+  {{ stat_card('🏠', stats.rooms,      'Rooms') }}
+  {{ stat_card('📝', stats.complaints, 'Open') }}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="card">
+
+  <!-- Search bar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="margin: 0;">All Students</h2>
+    <div style="display: flex; gap: 10px;">
+      <form method="GET" style="display: flex; gap: 5px; margin: 0;">
+        <input type="text" name="query" value="{{ query }}" placeholder="Search students..." style="margin: 0; width: auto; padding: 5px 10px;">
+        <button type="submit" style="padding: 5px 15px;">Search</button>
+      </form>
+      <span style="color: #cbd5e1; font-size: 13px;">{{ students|length }} result(s)</span>
+    </div>
+  </div>
+
+  {% if not students %}
+  <p>No students found.</p>
+  {% else %}
+  <table class="table">
+        <thead>
+          <tr class="bg-navy-700 text-xs text-slate-400 uppercase tracking-wider">
+            <th class="px-5 py-3 text-left">Name</th>
+            <th class="px-5 py-3 text-left">Roll No</th>
+            <th class="px-5 py-3 text-left">Department</th>
+            <th class="px-5 py-3 text-left">Year</th>
+            <th class="px-5 py-3 text-left">Phone</th>
+            <th class="px-5 py-3 text-left">Room</th>
+            <th class="px-5 py-3 text-left">Block</th>
+            <th class="px-5 py-3 text-left">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          {% for s in students %}
+          <tr>
+            <td>{{ s.name }}</td>
+            <td>{{ s.roll_no }}</td>
+            <td>{{ s.department or '—' }}</td>
+            <td>{{ s.year or '—' }}</td>
+            <td>{{ s.phone or '—' }}</td>
+            <td>{{ s.room_no or '—' }}</td>
+            <td>{{ s.block or '—' }}</td>
+            <td>
+              {% if s.is_active %}
+              <span style="background-color: #16a34a; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;">Active</span>
+              {% else %}
+              <span style="background-color: #dc2626; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;">Inactive</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </table>
+    {% endif %}
+</div>
+{% endblock %}

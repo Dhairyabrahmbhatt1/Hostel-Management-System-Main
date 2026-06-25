@@ -1,0 +1,116 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Complaints{% endblock %}
+{% block role_badge_color %}bg-blue-500 text-white{% endblock %}
+{% block role_label %}Warden{% endblock %}
+{% block page_title %}Complaints{% endblock %}
+{% block page_subtitle %}Review and update student complaints{% endblock %}
+
+{% block sidebar_nav %}
+  {{ nav_link('/warden/students',   'Students',   '👥') }}
+  {{ nav_link('/warden/rooms',      'Rooms',      '🏠') }}
+  {{ nav_link('/warden/complaints', 'Complaints', '📝') }}
+{% endblock %}
+{% block sidebar_stats %}
+  {{ stat_card('👥', stats.students,   'Students') }}
+  {{ stat_card('🏠', stats.rooms,      'Rooms') }}
+  {{ stat_card('📝', stats.complaints, 'Open') }}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid" style="grid-template-columns: 2fr 1fr;">
+
+  <!-- Complaints table -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 style="margin: 0;">All Complaints</h2>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <form method="GET" style="margin: 0;">
+          <select name="status" onchange="this.form.submit()" style="margin: 0; padding: 5px 10px; width: auto;">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="resolved" {% if status_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+          </select>
+        </form>
+        <span style="color: #cbd5e1; font-size: 13px;">{{ complaints|length }} total</span>
+      </div>
+    </div>
+    {% if not complaints %}
+    <p>No data available</p>
+    {% else %}
+    <table class="table">
+        <thead>
+          <tr class="bg-navy-700 text-xs text-slate-400 uppercase tracking-wider">
+            <th class="px-5 py-3 text-left">#</th>
+            <th class="px-5 py-3 text-left">Student</th>
+            <th class="px-5 py-3 text-left">Title</th>
+            <th class="px-5 py-3 text-left">Category</th>
+            <th class="px-5 py-3 text-left">Status</th>
+            <th class="px-5 py-3 text-left">Date</th>
+            <th class="px-5 py-3 text-left">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          {% for c in complaints %}
+          {% set smap = {'pending':'amber','in_progress':'blue','resolved':'emerald'} %}
+          {% set color = smap.get(c.status, 'slate') %}
+          <tr>
+            <td>{{ c.id }}</td>
+            <td>
+              <p style="margin:0; font-weight: bold;">{{ c.student_name }}</p>
+              <p style="margin:0; font-size: 12px; color: #cbd5e1;">{{ c.roll_no }}</p>
+            </td>
+            <td>{{ c.title }}</td>
+            <td>{{ c.category }}</td>
+            <td>
+              <span style="background-color: {% if c.status == 'pending' %}#f59e0b{% elif c.status == 'resolved' %}#10b981{% else %}#3b82f6{% endif %}; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;">
+                {{ c.status.replace('_',' ').title() }}
+              </span>
+            </td>
+            <td>{{ c.created_at|string|truncate(16,true,'') }}</td>
+            <td>
+              <button onclick="selectComplaint({{ c.id }}, '{{ c.title|replace("'","") }}', '{{ c.status }}')" style="background-color: #4f46e5; padding: 5px 10px; font-size: 12px;">
+                Update
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+
+  <!-- Update panel -->
+  <div class="card" style="height: fit-content;">
+    <h3 style="margin-top: 0;">✏️ Update Complaint</h3>
+    <p id="selectedTitle" style="color: #cbd5e1; font-size: 13px; margin-bottom: 20px;">← Click Update on a complaint</p>
+
+    <form method="POST">
+      <input type="hidden" name="complaint_id" id="complaintId" />
+      <div style="margin-bottom: 5px;">
+        <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">New Status</label>
+        <select name="status" id="statusSelect" style="margin-bottom: 15px;">
+          {% for s in statuses %}
+          <option value="{{ s }}">{{ s.replace('_',' ').title() }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom: 5px;">
+        <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">Notes for Student</label>
+        <textarea name="notes" rows="4" placeholder="Add a note about the resolution…" style="margin-bottom: 10px;"></textarea>
+      </div>
+      <button type="submit" style="width: 100%; margin-top: 10px;">
+        Save Update
+      </button>
+    </form>
+  </div>
+
+</div>
+
+<script>
+function selectComplaint(id, title, status) {
+  document.getElementById('complaintId').value = id;
+  document.getElementById('selectedTitle').textContent = `#${id}: ${title}`;
+  document.getElementById('statusSelect').value = status;
+}
+</script>
+{% endblock %}

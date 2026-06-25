@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Room{% endblock %}
+{% block role_badge_color %}bg-rose text-white{% endblock %}
+{% block role_label %}Student{% endblock %}
+{% block page_title %}My Room{% endblock %}
+{% block page_subtitle %}Your room allocation details{% endblock %}
+
+{% block sidebar_nav %}
+  {{ nav_link('/student/profile',    'Profile',    '👤') }}
+  {{ nav_link('/student/room',       'My Room',    '🏠') }}
+  {{ nav_link('/student/complaints', 'Complaints', '📝') }}
+{% endblock %}
+{% block sidebar_stats %}{% endblock %}
+
+{% block dashboard_content %}
+{% if not student %}
+  <p style="color: #cbd5e1;">No student profile found.</p>
+{% elif not student.room_id %}
+  <div style="max-width: 500px;">
+    <div style="background-color: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); padding: 40px; border-radius: 16px; text-align: center;">
+      <div style="font-size: 50px; margin-bottom: 20px;">🏠</div>
+      <h3 style="font-weight: bold; color: #fcd34d; font-size: 20px; margin: 0 0 10px 0;">No Room Assigned</h3>
+      <p style="color: rgba(252, 211, 77, 0.7); font-size: 14px; margin: 0;">
+        A room has not been assigned to you yet.<br/>Please contact your warden.
+      </p>
+    </div>
+  </div>
+{% else %}
+  <div style="max-width: 600px;">
+    <div class="card">
+      <div style="background: linear-gradient(to right, #0f3460, rgba(79, 70, 229, 0.2)); padding: 20px; border-radius: 8px 8px 0 0; margin: -20px -20px 0 -20px; display: flex; align-items: center; gap: 20px;">
+        <span style="font-size: 50px;">🏠</span>
+        <div>
+          <p style="font-size: 12px; color: #cbd5e1; text-transform: uppercase; margin: 0 0 5px 0;">Room Number</p>
+          <p style="font-size: 36px; font-weight: 900; color: white; margin: 0;">{{ student.room_no }}</p>
+        </div>
+      </div>
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px 0;">
+        <div style="background-color: rgba(255,255,255,0.05); border-radius: 8px; padding: 15px; text-align: center;">
+          <p style="font-size: 12px; color: #cbd5e1; text-transform: uppercase; margin: 0 0 5px 0;">Block</p>
+          <p style="font-size: 24px; font-weight: bold; color: white; margin: 0;">{{ student.block }}</p>
+        </div>
+        <div style="background-color: rgba(255,255,255,0.05); border-radius: 8px; padding: 15px; text-align: center;">
+          <p style="font-size: 12px; color: #cbd5e1; text-transform: uppercase; margin: 0 0 5px 0;">Floor</p>
+          <p style="font-size: 24px; font-weight: bold; color: white; margin: 0;">{{ student.floor }}</p>
+        </div>
+      </div>
+      <div>
+        <div style="background-color: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 10px 15px; display: flex; align-items: center; gap: 10px;">
+          <span style="color: #34d399; font-size: 14px;">✓</span>
+          <span style="color: #6ee7b7; font-size: 14px; font-weight: bold;">Room actively allocated</span>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

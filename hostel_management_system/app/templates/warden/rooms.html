@@ -1,0 +1,129 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Rooms{% endblock %}
+{% block role_badge_color %}bg-blue-500 text-white{% endblock %}
+{% block role_label %}Warden{% endblock %}
+{% block page_title %}Room Allocation{% endblock %}
+{% block page_subtitle %}Assign or vacate student rooms{% endblock %}
+
+{% block sidebar_nav %}
+  {{ nav_link('/warden/students',   'Students',   '👥') }}
+  {{ nav_link('/warden/rooms',      'Rooms',      '🏠') }}
+  {{ nav_link('/warden/complaints', 'Complaints', '📝') }}
+{% endblock %}
+{% block sidebar_stats %}
+  {{ stat_card('👥', stats.students,   'Students') }}
+  {{ stat_card('🏠', stats.rooms,      'Rooms') }}
+  {{ stat_card('📝', stats.complaints, 'Open') }}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid" style="grid-template-columns: 2fr 1fr;">
+
+  <!-- Left: room list -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 style="margin: 0;">All Rooms</h2>
+      <span style="color: #cbd5e1; font-size: 13px;">{{ rooms|length }} rooms</span>
+    </div>
+    {% if not rooms %}
+    <p>No data available</p>
+    {% else %}
+    <table class="table" id="roomTable">
+        <thead>
+          <tr class="bg-navy-700 text-xs text-slate-400 uppercase tracking-wider">
+            <th class="px-5 py-3 text-left">Room</th>
+            <th class="px-5 py-3 text-left">Block</th>
+            <th class="px-5 py-3 text-left">Floor</th>
+            <th class="px-5 py-3 text-left">Type</th>
+            <th class="px-5 py-3 text-left">Occupancy</th>
+            <th class="px-5 py-3 text-left">Status</th>
+            <th class="px-5 py-3 text-left">Select</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          {% for r in rooms %}
+          {% set full = r.occupied >= r.capacity %}
+          <tr>
+            <td>{{ r.room_no }}</td>
+            <td>{{ r.block }}</td>
+            <td>{{ r.floor }}</td>
+            <td style="text-transform: capitalize;">{{ r.room_type }}</td>
+            <td>{{ r.occupied }}/{{ r.capacity }}</td>
+            <td>
+              {% if full %}
+              <span style="background-color: #dc2626; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;">Full</span>
+              {% else %}
+              <span style="background-color: #16a34a; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;">Available</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if not full %}
+              <button onclick="selectRoom({{ r.id }}, '{{ r.room_no }}', '{{ r.block }}')" style="background-color: #4f46e5; padding: 5px 10px; font-size: 12px;">
+                Select
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+
+  <!-- Right: action panel -->
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+
+    <!-- Allocate -->
+    <div class="card">
+      <h3 style="margin-top: 0;">✔ Allocate Room</h3>
+      <form method="POST" onsubmit="return confirm('Are you sure?')">
+        <input type="hidden" name="action" value="allocate" />
+        <div style="margin-bottom: 5px;">
+          <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">Student</label>
+          <select name="student_id" required style="margin-bottom: 10px;">
+            <option value="">— Select student —</option>
+            {% for s in students %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.roll_no }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="margin-bottom: 5px;">
+          <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">Room</label>
+          <input type="text" id="roomDisplay" readonly placeholder="← Click Select on a room" style="margin-bottom: 10px;" />
+          <input type="hidden" name="room_id" id="roomIdInput" />
+        </div>
+        <button type="submit" style="width: 100%; margin-top: 10px; background-color: #16a34a;">
+          Allocate Room
+        </button>
+      </form>
+    </div>
+
+    <!-- Vacate -->
+    <div class="card">
+      <h3 style="margin-top: 0;">✖ Vacate Room</h3>
+      <form method="POST" onsubmit="return confirm('Are you sure?')">
+        <input type="hidden" name="action" value="vacate" />
+        <div style="margin-bottom: 5px;">
+          <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">Student</label>
+          <select name="student_id" required style="margin-bottom: 10px;">
+            <option value="">— Select student —</option>
+            {% for s in students if s.room_no %}
+            <option value="{{ s.id }}">{{ s.name }} — Room {{ s.room_no }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" style="width: 100%; margin-top: 10px; background-color: #dc2626;">
+          Vacate Room
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function selectRoom(id, no, block) {
+  document.getElementById('roomIdInput').value = id;
+  document.getElementById('roomDisplay').value = `Room ${no}  —  Block ${block}`;
+}
+</script>
+{% endblock %}

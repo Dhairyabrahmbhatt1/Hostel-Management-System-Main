@@ -1,0 +1,101 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Users{% endblock %}
+{% block role_badge_color %}bg-amber-500 text-black{% endblock %}
+{% block role_label %}Admin{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Create and manage system accounts{% endblock %}
+
+{% block sidebar_nav %}
+  {{ nav_link('/admin/reports',  'Reports',  '📊') }}
+  {{ nav_link('/admin/users',    'Users',    '👤') }}
+  {{ nav_link('/admin/students', 'Students', '👥') }}
+  {{ nav_link('/admin/rooms',    'Rooms',    '🏠') }}
+{% endblock %}
+{% block sidebar_stats %}
+  {{ stat_card('👤', stats.users,      'Users') }}
+  {{ stat_card('👥', stats.students,   'Students') }}
+  {{ stat_card('🏠', stats.rooms,      'Rooms') }}
+  {{ stat_card('📝', stats.complaints, 'Open') }}
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid" style="grid-template-columns: 2fr 1fr;">
+
+  <!-- User table -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 style="margin: 0;">All Accounts</h2>
+      <span style="color: #cbd5e1; font-size: 13px;">{{ users|length }} total</span>
+    </div>
+    <table class="table">
+        <thead>
+          <tr class="bg-navy-700 text-xs text-slate-400 uppercase tracking-wider">
+            <th class="px-5 py-3 text-left">#</th>
+            <th class="px-5 py-3 text-left">Username</th>
+            <th class="px-5 py-3 text-left">Role</th>
+            <th class="px-5 py-3 text-left">Status</th>
+            <th class="px-5 py-3 text-left">Last Login</th>
+            <th class="px-5 py-3 text-left">Created</th>
+            <th class="px-5 py-3 text-left">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          {% for u in users %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td style="text-transform: capitalize;">{{ u.role }}</td>
+            <td>
+              {% if u.is_active %}
+              <span style="background-color: #16a34a; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;">Active</span>
+              {% else %}
+              <span style="background-color: #dc2626; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold;">Inactive</span>
+              {% endif %}
+            </td>
+            <td>{{ u.last_login|string|truncate(16,true,'') if u.last_login else 'Never' }}</td>
+            <td>{{ u.created_at|string|truncate(16,true,'') }}</td>
+            <td>
+              {% if u.is_active %}
+              <form method="POST" onsubmit="return confirm('Deactivate this user?')">
+                <input type="hidden" name="action"  value="deactivate" />
+                <input type="hidden" name="user_id" value="{{ u.id }}" />
+                <button type="submit" style="background-color: #dc2626; padding: 5px 10px; font-size: 12px;">Deactivate</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+  </div>
+
+  <!-- Create user panel -->
+  <div class="card" style="height: fit-content;">
+    <h3 style="margin-top: 0;">➕ Create Account</h3>
+    <form method="POST">
+      <input type="hidden" name="action" value="create" />
+      {% for label, name, type, ph in [
+        ('Username', 'username', 'text',     'Enter username'),
+        ('Password', 'password', 'password', 'Min 8 characters'),
+      ] %}
+      <div style="margin-bottom: 5px;">
+        <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">{{ label }}</label>
+        <input type="{{ type }}" name="{{ name }}" required placeholder="{{ ph }}" style="margin-bottom: 10px;" />
+      </div>
+      {% endfor %}
+      <div style="margin-bottom: 5px;">
+        <label style="display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px;">Role</label>
+        <select name="role" style="margin-bottom: 10px;">
+          <option value="student">Student</option>
+          <option value="warden">Warden</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button type="submit" style="width: 100%; margin-top: 10px;">
+        Create Account
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
